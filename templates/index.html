@@ -1,0 +1,226 @@
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8">
+<title>مطعم القدس</title>
+
+<style>
+
+body{
+  font-family: Tahoma;
+  margin: 0;
+  text-align: right;
+  background: #f9f9f9;
+}
+
+/* اللوجو */
+.logo-container {
+  text-align: center;
+  margin-top: 50px;
+}
+
+.logo {
+  width: 150px;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* العنوان */
+.title{
+  margin-top: 20px;
+  font-size: 70px;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+}
+
+/* العنوان الفرعي */
+.subtitle{
+  font-size: 28px;
+  color: #666;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* زر فتح البوت */
+#openChat{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 15px 20px;
+  border-radius: 50px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* صندوق البوت */
+#chatContainer{
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 350px;
+  height: 450px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  display: none;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  direction: rtl;
+  flex-direction: column;
+}
+
+/* رأس البوت */
+#chatHeader{
+  background: #28a745;
+  color: white;
+  padding: 12px 15px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top-left-radius: 25px;
+  border-top-right-radius: 25px;
+}
+
+/* زر الاغلاق */
+#closeChat{
+  cursor: pointer;
+}
+
+/* الرسائل */
+#messages{
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  text-align: right;
+  font-size: 14px;
+}
+
+/* الادخال */
+#inputArea{
+  display: flex;
+  border-top: 1px solid #ddd;
+  padding: 5px;
+}
+
+#message{
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  outline: none;
+  direction: rtl;
+}
+
+#send{
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  margin-left: 5px;
+  cursor: pointer;
+  border-radius: 20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="logo-container">
+  <img src="./static/logo.png" alt="لوجو" class="logo">
+</div>
+
+<div class="title">
+مطعم القدس
+</div>
+
+<div class="subtitle">
+أشهى المأكولات الشرقية والغربية
+</div>
+
+<button id="openChat">💬 المحادثة</button>
+
+<div id="chatContainer">
+
+  <div id="chatHeader">
+    <span>خدمة الزبائن</span>
+    <span id="closeChat">✖</span>
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="inputArea">
+    <input id="message" placeholder="اكتب رسالتك">
+    <button id="send">ارسال</button>
+  </div>
+
+</div>
+
+<script>
+
+/* فتح البوت */
+document.getElementById("openChat").onclick = function(){
+  document.getElementById("chatContainer").style.display = "flex";
+  document.getElementById("message").focus();
+}
+
+/* اغلاق البوت */
+document.getElementById("closeChat").onclick = function(){
+  document.getElementById("chatContainer").style.display = "none";
+}
+
+/* ارسال الرسالة */
+document.getElementById("send").onclick = sendMessage;
+
+document.getElementById("message").addEventListener("keypress", function(e){
+  if(e.key === "Enter") sendMessage();
+})
+
+function sendMessage(){
+
+  let message = document.getElementById("message").value;
+  if(message === "") return;
+
+  let messages = document.getElementById("messages");
+
+  if(message.trim() === "مسح"){
+    messages.innerHTML = "";
+    document.getElementById("message").value = "";
+    return;
+  }
+
+  if(message.trim() === "خروج"){
+    document.getElementById("chatContainer").style.display = "none";
+    document.getElementById("message").value = "";
+    return;
+  }
+
+  messages.innerHTML += "<p><b>انت:</b> "+message+"</p>";
+
+  fetch("/chat",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({message:message})
+  })
+
+  .then(res=>res.json())
+
+  .then(data=>{
+    messages.innerHTML += "<p><b>البوت:</b> "+data.reply+"</p>";
+    messages.scrollTop = messages.scrollHeight;
+  })
+
+  document.getElementById("message").value = "";
+  document.getElementById("message").focus();
+}
+
+</script>
+
+
+</body></html>
